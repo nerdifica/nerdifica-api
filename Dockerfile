@@ -13,7 +13,10 @@ FROM python:3.12-slim AS runtime
 WORKDIR /app
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1
-RUN groupadd --system api && useradd --system --gid api --home-dir /app api
+# Pick up Debian security fixes newer than the base image.
+RUN apt-get update && apt-get upgrade -y --no-install-recommends \
+  && rm -rf /var/lib/apt/lists/* \
+  && groupadd --system api && useradd --system --gid api --home-dir /app api
 COPY --from=build /usr/local/lib/python3.12/site-packages /usr/local/lib/python3.12/site-packages
 COPY --from=build /usr/local/bin /usr/local/bin
 # Code stays root-owned: the app user can run it but not modify it.
