@@ -25,7 +25,8 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install --require-hashes -r requirements.lock
-      - run: pip install --no-deps -e . "pytest>=8" "httpx>=0.27"
+      - run: pip install --no-deps -e .
+      - run: pip install "pytest>=8" "httpx>=0.27"
       - run: pytest
       - name: Known vulnerabilities in dependencies (pip-audit)
         run: |
