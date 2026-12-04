@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-FROM python:3.12-slim AS build
+FROM python:3.15-slim AS build
 WORKDIR /app
 COPY pyproject.toml requirements.lock ./
 COPY src ./src
@@ -9,7 +9,7 @@ COPY src ./src
 RUN pip install --no-cache-dir --require-hashes -r requirements.lock \
   && pip install --no-cache-dir --no-deps .
 
-FROM python:3.12-slim AS runtime
+FROM python:3.15-slim AS runtime
 WORKDIR /app
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1
