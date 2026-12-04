@@ -79,5 +79,5 @@ de memória; a imagem é fixada pelo SHA do commit.
      executa `api <sha>`. O servidor só aceita esse comando (comando forçado) e volta sozinho para o SHA
      anterior se o contêiner novo não subir saudável.
 - As GitHub Actions estão fixadas por SHA de commit e o Dependabot (Actions, Docker e pip) as mantém
-  atualizadas. O repositório tem secret scanning com push protection e um ruleset em `master` que impede
-  apagar a branch e fazer force push.
+  atualizadas. O repositório tem secret scanning com push protection e proteção da branch master.
+- O deploy usa o segredo `DEPLOY_SSH_KEY`, o segredo `DEPLOY_KNOWN_HOSTS` e a variável `DEPLOY_HOST`, no ambiente `production`.
