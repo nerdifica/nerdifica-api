@@ -2,10 +2,12 @@
 
 FROM python:3.12-slim AS build
 WORKDIR /app
-COPY pyproject.toml ./
+COPY pyproject.toml requirements.lock ./
 COPY src ./src
-RUN pip install --no-cache-dir --upgrade pip \
-  && pip install --no-cache-dir .
+# Dependencies come only from the hashed lockfile. Regenerate with:
+#   uv pip compile pyproject.toml --python-version 3.12 --python-platform x86_64-unknown-linux-gnu --generate-hashes --upgrade -o requirements.lock
+RUN pip install --no-cache-dir --require-hashes -r requirements.lock \
+  && pip install --no-cache-dir --no-deps .
 
 FROM python:3.12-slim AS runtime
 WORKDIR /app
@@ -14,7 +16,8 @@ ENV PYTHONUNBUFFERED=1 \
 RUN groupadd --system api && useradd --system --gid api --home-dir /app api
 COPY --from=build /usr/local/lib/python3.12/site-packages /usr/local/lib/python3.12/site-packages
 COPY --from=build /usr/local/bin /usr/local/bin
-COPY --chown=api:api src ./src
+# Code stays root-owned: the app user can run it but not modify it.
+COPY src ./src
 USER api
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=3s CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')" || exit 1
