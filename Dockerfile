@@ -7,16 +7,20 @@ COPY src ./src
 # Dependencies come only from the hashed lockfile. Regenerate with:
 #   uv pip compile pyproject.toml --python-version 3.15 --python-platform x86_64-unknown-linux-gnu --generate-hashes --upgrade -o requirements.lock
 RUN pip install --no-cache-dir --require-hashes -r requirements.lock \
-  && pip install --no-cache-dir --no-deps .
+  && pip install --no-cache-dir --no-deps . \
+  && python -m pip uninstall -y pip
 
 FROM python:3.15-slim AS runtime
 WORKDIR /app
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1
-# Pick up Debian security fixes newer than the base image.
+# Pick up Debian security fixes newer than the base image. pip is not needed
+# at runtime and vendors its own (often vulnerable) copies of urllib3, msgpack
+# and setuptools, so it is removed here and in the build stage.
 RUN apt-get update && apt-get upgrade -y --no-install-recommends \
   && rm -rf /var/lib/apt/lists/* \
-  && groupadd --system api && useradd --system --gid api --home-dir /app api
+  && groupadd --system api && useradd --system --gid api --home-dir /app api \
+  && python -m pip uninstall -y pip
 COPY --from=build /usr/local/lib/python3.15/site-packages /usr/local/lib/python3.15/site-packages
 COPY --from=build /usr/local/bin /usr/local/bin
 # Code stays root-owned: the app user can run it but not modify it.
