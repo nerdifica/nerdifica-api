@@ -1,6 +1,6 @@
 # nerdifica-api
 
-API do [nerdifica.com](https://nerdifica.com), feita com FastAPI (Python 3.12). Hoje ela expõe o cálculo de
+API do [nerdifica.com](https://nerdifica.com), feita com FastAPI (Python 3.15). Hoje ela expõe o cálculo de
 juros compostos; o site ainda calcula tudo no navegador, então a API fica pronta para ferramentas futuras
 com cálculo no servidor.
 
@@ -61,7 +61,7 @@ Para regenerar o `requirements.lock`, use o comando indicado no comentário do `
 
 ## Docker
 
-Imagem em dois estágios (`python:3.12-slim`): as dependências são instaladas só a partir do lockfile com
+Imagem em dois estágios (`python:3.15-slim`): as dependências são instaladas só a partir do lockfile com
 hash, o código fica com dono root e o contêiner roda como o usuário sem privilégios `api`, na porta 8000.
 O `Dockerfile` aplica as atualizações de segurança do Debian e define o `HEALTHCHECK` em `/health`.
 

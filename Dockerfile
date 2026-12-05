@@ -5,7 +5,7 @@ WORKDIR /app
 COPY pyproject.toml requirements.lock ./
 COPY src ./src
 # Dependencies come only from the hashed lockfile. Regenerate with:
-#   uv pip compile pyproject.toml --python-version 3.12 --python-platform x86_64-unknown-linux-gnu --generate-hashes --upgrade -o requirements.lock
+#   uv pip compile pyproject.toml --python-version 3.15 --python-platform x86_64-unknown-linux-gnu --generate-hashes --upgrade -o requirements.lock
 RUN pip install --no-cache-dir --require-hashes -r requirements.lock \
   && pip install --no-cache-dir --no-deps .
 
@@ -17,7 +17,7 @@ ENV PYTHONUNBUFFERED=1 \
 RUN apt-get update && apt-get upgrade -y --no-install-recommends \
   && rm -rf /var/lib/apt/lists/* \
   && groupadd --system api && useradd --system --gid api --home-dir /app api
-COPY --from=build /usr/local/lib/python3.12/site-packages /usr/local/lib/python3.12/site-packages
+COPY --from=build /usr/local/lib/python3.15/site-packages /usr/local/lib/python3.15/site-packages
 COPY --from=build /usr/local/bin /usr/local/bin
 # Code stays root-owned: the app user can run it but not modify it.
 COPY src ./src
