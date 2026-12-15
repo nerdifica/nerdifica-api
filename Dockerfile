@@ -17,7 +17,10 @@ ENV PYTHONUNBUFFERED=1 \
 # Pick up Debian security fixes newer than the base image. pip is not needed
 # at runtime and vendors its own (often vulnerable) copies of urllib3, msgpack
 # and setuptools, so it is removed here and in the build stage.
-RUN apt-get update && apt-get upgrade -y --no-install-recommends \
+# APT_REFRESH (the build day, set by CI) busts the layer cache once a day: without it the GHA
+# cache keeps an old upgrade layer and fixes published since then never reach the image.
+ARG APT_REFRESH
+RUN echo "apt refresh: ${APT_REFRESH:-none}" && apt-get update && apt-get upgrade -y --no-install-recommends \
   && rm -rf /var/lib/apt/lists/* \
   && groupadd --system api && useradd --system --gid api --home-dir /app api \
   && python -m pip uninstall -y pip
